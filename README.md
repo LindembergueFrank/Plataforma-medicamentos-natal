@@ -12,7 +12,7 @@ Plataforma acadêmica de consulta e atualização de estoques de medicamentos em
 - **Gestor:** autenticação por chave, seleção de perfil (UBS/USF, farmácia ou ambos), escolha de unidade autorizada e atualização de estoque.
 - **Controle de acesso:** escopo por estabelecimento validado no servidor, chave administrativa geral e suporte a credenciais locais provisionadas por configuração.
 - **Consistência:** unicidade de apresentação por unidade, transações SQL, validação de entradas e controle de versão para evitar sobrescritas concorrentes.
-- **Interface:** HTML, CSS e JavaScript responsivos, identidade visual azul clínico.
+- **Interface:** HTML, CSS e JavaScript responsivos, identidade visual azul clínico e favicon SVG com cápsula e símbolo de saúde.
 
 ## Base de demonstração
 
