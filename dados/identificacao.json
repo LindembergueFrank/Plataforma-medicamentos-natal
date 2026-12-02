@@ -1,8 +1,55 @@
 {
-  "NAT-01": {"denominacao": "Cloridrato de metformina", "origem": "Painel UBS Candelária", "grupoPrograma": "Diabetes"},
-  "NAT-02": {"denominacao": "Atenolol", "origem": "Painel UBS Candelária"},
-  "NAT-03": {"denominacao": "Prednisona", "origem": "Painel UBS Candelária"},
-  "NAT-04": {"denominacao": "Maleato de enalapril", "origem": "Painel UBS Candelária"},
-  "NAT-05": {"denominacao": "Dipirona", "origem": "REMUME de Natal"},
-  "NAT-06": {"denominacao": "Dipirona", "origem": "REMUME de Natal"}
+  "NAT-01": {
+    "denominacao": "Cloridrato de metformina",
+    "origem": "Painel UBS Candelária",
+    "grupoPrograma": "Diabetes"
+  },
+  "NAT-02": {
+    "denominacao": "Atenolol",
+    "origem": "Painel UBS Candelária"
+  },
+  "NAT-03": {
+    "denominacao": "Prednisona",
+    "origem": "Painel UBS Candelária"
+  },
+  "NAT-04": {
+    "denominacao": "Maleato de enalapril",
+    "origem": "Painel UBS Candelária"
+  },
+  "NAT-05": {
+    "denominacao": "Dipirona",
+    "origem": "REMUME de Natal"
+  },
+  "NAT-06": {
+    "denominacao": "Dipirona",
+    "origem": "REMUME de Natal"
+  },
+  "NAT-07": {
+    "denominacao": "Paracetamol",
+    "origem": "Catálogo de demonstração acadêmica — disponibilidade não verificada"
+  },
+  "NAT-08": {
+    "denominacao": "Paracetamol",
+    "origem": "Catálogo de demonstração acadêmica — disponibilidade não verificada"
+  },
+  "NAT-09": {
+    "denominacao": "Ibuprofeno",
+    "origem": "Catálogo de demonstração acadêmica — disponibilidade não verificada"
+  },
+  "NAT-10": {
+    "denominacao": "Amoxicilina",
+    "origem": "Catálogo de demonstração acadêmica — disponibilidade não verificada"
+  },
+  "NAT-11": {
+    "denominacao": "Losartana potássica",
+    "origem": "Catálogo de demonstração acadêmica — disponibilidade não verificada"
+  },
+  "NAT-12": {
+    "denominacao": "Omeprazol",
+    "origem": "Catálogo de demonstração acadêmica — disponibilidade não verificada"
+  },
+  "NAT-13": {
+    "denominacao": "Ácido fólico",
+    "origem": "Catálogo de demonstração acadêmica — disponibilidade não verificada"
+  }
 }
