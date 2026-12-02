@@ -36,7 +36,8 @@ async function mostrar(m) {
       const u = linha.unidade;
       item.append(no("h3", u.nome), no("p", (u.tipo==="ubs"?"UBS / USF":"Farmácia Popular · referência") + " · " + u.bairro + " · " + u.endereco));
       if(u.tipo==="farmacia") item.append(no("p", "Credenciamento: "+u.credenciamento+". Cobertura desta apresentação não presumida."));
-      item.append(no("p", linha.quantidade===null?"Estoque não informado":(linha.quantidade===0?"Estoque zero na data registrada · ":"Estoque informado · ")+detalhe(linha)));
+      if(linha.fonte?.startsWith("SIMULAÇÃO ACADÊMICA")) { const alerta=no("strong","DADOS FICTÍCIOS — NÃO REPRESENTAM ESTOQUE REAL"); item.append(alerta); }
+      item.append(no("p", linha.quantidade===null?"Estoque não informado":(linha.fonte?.startsWith("SIMULAÇÃO ACADÊMICA")?"Quantidade simulada · ":linha.quantidade===0?"Estoque zero na data registrada · ":"Estoque informado · ")+detalhe(linha)));
       const fonte=no("a","Fonte do cadastro");fonte.href=u.fonte;item.append(fonte);
       unidades.append(item);
     }
