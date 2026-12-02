@@ -1,4 +1,4 @@
-import {elemento, apresentacao, no, api, botao, detalhe} from "./comum.js";
+import {elemento, apresentacao, no, api, botao, detalhe, textoExibicao} from "./comum.js";
 const form = elemento("busca");
 const aviso = elemento("aviso");
 const resultados = elemento("resultados");
@@ -92,7 +92,7 @@ function mostrarProximos() {
   if(!linhas.length)unidades.append(no("p","Nenhum estabelecimento corresponde aos filtros."));
   for(const l of linhas) {
     const u=l.unidade,item=no("article","");
-    item.append(no("h3",u.nome),no("p",u.endereco+" · "+u.bairro));
+    item.append(no("h3",textoExibicao(u.nome)),no("p",u.endereco+" · "+u.bairro));
     adicionarContato(item,u,l.distancia);
     unidades.append(item);
   }
@@ -182,7 +182,7 @@ async function mostrar(m, focar = false) {
     const proximoComRegistro = posicao ? linhas.find(l=>l.distancia!==null && l.quantidade>0) : null;
     aviso.textContent = "";
     unidades.append(no("h2", apresentacao(m)),
-      no("p", "Denominação: " + m.denominacao + ". Fonte da apresentação: " + m.origem + "."));
+      no("p", "Denominação: " + m.denominacao + ". Fonte da apresentação: " + textoExibicao(m.origem) + "."));
     if (m.grupoPrograma) {
       const link = no("a", "Elenco do Farmácia Popular · " + m.grupoPrograma);
       link.href = "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/arquivos/lista-de-medicamentos-e-insumos-pfpb.pdf";
@@ -193,9 +193,9 @@ async function mostrar(m, focar = false) {
     for (const linha of linhas) {
       const item = no("article", "");
       const u = linha.unidade;
-      item.append(no("h3", u.nome), no("p", (u.tipo==="ubs"?"UBS / USF":"Farmácia Popular · referência") + " · " + u.bairro + " · " + u.endereco));
+      item.append(no("h3", textoExibicao(u.nome)), no("p", (u.tipo==="ubs"?"UBS / USF":"Farmácia Popular · referência") + " · " + u.bairro + " · " + u.endereco));
       if(u.tipo==="farmacia") item.append(no("p", "Credenciamento: "+u.credenciamento+". Cobertura desta apresentação não presumida."));
-      if(linha.fonte?.startsWith("SIMULAÇÃO ACADÊMICA")) { const alerta=no("strong","DADOS FICTÍCIOS — NÃO REPRESENTAM ESTOQUE REAL"); item.append(alerta); }
+      if(linha.fonte?.startsWith("SIMULAÇÃO ACADÊMICA")) { const alerta=no("strong","Dados fictícios: não representam estoque real"); item.append(alerta); }
       item.append(no("p", linha.quantidade===null?"Estoque não informado":(linha.fonte?.startsWith("SIMULAÇÃO ACADÊMICA")?"Quantidade simulada · ":linha.quantidade===0?"Estoque zero na data registrada · ":"Estoque informado · ")+detalhe(linha)));
       if (linha === proximo) item.append(no("strong","Mais próximo entre os locais georreferenciados"));
       if (linha === proximoComRegistro) item.append(no("p",linha.fonte?.startsWith("SIMULAÇÃO ACADÊMICA")?"Mais próximo com quantidade positiva simulada":"Mais próximo com quantidade positiva registrada; confirme antes de sair."));
