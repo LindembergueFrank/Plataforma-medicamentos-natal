@@ -1,35 +1,109 @@
-# Medicamentos nas UBS de Natal
+# ConsultaFarma Natal
 
-Aplicação acadêmica da III Unidade de Programação Avançada da UFRN. O gestor cadastra, consulta, corrige e exclui informes por UBS. O cidadão confirma uma apresentação e consulta a quantidade registrada, a fonte e a data. A carga inicial reproduz quatro linhas históricas da UBS Candelária. [Fontes e referências](docs/FONTES.md).
+Plataforma acadêmica de consulta e atualização de estoques de medicamentos em Natal/RN, desenvolvida para a III Unidade de Programação Avançada da UFRN. Evolui o dashboard original do Looker Studio para uma aplicação web interativa, com pesquisa aproximada por Wagner–Fischer e gestão de contagens por estabelecimento.
 
-[Aplicação publicada](https://consultafarma-natal.onrender.com/) · [Documento de requisitos da III Unidade (PDF)](docs/Documento_de_Requisitos_Medicamentos_Natal.pdf)
+**[Acessar plataforma](https://consultafarma-natal.onrender.com/)** · **[Área do gestor](https://consultafarma-natal.onrender.com/gestor)** · [Dashboard de origem](https://datastudio.google.com/reporting/0c91df51-9ce5-460c-b506-5542addbe771)
 
-## Executar no computador
+## Funcionalidades
 
-Requer Bash, JDK 17 ou superior e Python 3.10 ou superior com SQLite. Execute na raiz do repositório:
+- **Cidadão:** pesquisa por nome, concentração e forma farmacêutica; filtros por bairro e tipo de estabelecimento; consulta de quantidade, data e fonte.
+- **Gestor:** autenticação por chave, seleção de perfil (UBS/USF, farmácia ou ambos), escolha de unidade autorizada e atualização de estoque.
+- **Controle de acesso:** escopo por estabelecimento validado no servidor, chave administrativa geral e suporte a credenciais locais provisionadas por configuração.
+- **Consistência:** unicidade de apresentação por unidade, transações SQL, validação de entradas e controle de versão para evitar sobrescritas concorrentes.
+- **Interface:** HTML, CSS e JavaScript responsivos, identidade visual azul clínico.
+
+## Base de demonstração
+
+| Indicador | Quantidade |
+| --- | ---: |
+| Medicamentos distintos | 11 |
+| Apresentações farmacêuticas | 13 |
+| UBS/USF de referência | 3 |
+| Farmácias de referência | 4 |
+| Bairros | 6 |
+| Contagens históricas iniciais | 4 |
+| Contagens simuladas opcionais | 66 |
+| Total esperado em banco novo com carga de teste | 70 |
+
+Os valores acima descrevem a carga inicial, não o estado atual de um banco já editado. Os quatro registros históricos referem-se a 31/08/2026; as simulações são explicitamente identificadas na fonte. Credenciamento no Farmácia Popular não equivale a cobertura de uma apresentação ou disponibilidade real. A lista de farmácias requer confirmação oficial.
+
+## Arquitetura
+
+```mermaid
+flowchart TD
+    C[Cidadão] --> F[Frontend HTML CSS JavaScript]
+    G[Gestor] --> F
+    F --> A[API WSGI Python]
+    A --> J[Java: busca Wagner-Fischer]
+    A --> R[Repository SQL]
+    J --> D[Catálogo CSV]
+    R --> B[(PostgreSQL ou SQLite)]
+```
+
+| Componente | Tecnologia |
+| --- | --- |
+| Interface | HTML5, CSS3, JavaScript |
+| API e domínio | Python 3.10+, WSGI, Gunicorn em hospedagem |
+| Pesquisa aproximada | Java 17+, algoritmo Wagner–Fischer |
+| Persistência | PostgreSQL via psycopg ou SQLite local |
+| Implantação | Docker, Render |
+
+## Executar localmente
+
+Requisitos: Bash, JDK 17 ou superior e Python 3.10 ou superior. Na raiz do repositório:
 
 ```bash
 bash backend/compilar.sh
 read -rsp 'Escolha a chave local do gestor: ' CHAVE_GESTOR
 echo
 export CHAVE_GESTOR
+export CARGA_TESTE_ESTOQUE=1
 python3 -m backend.app
 ```
 
-Abra http://127.0.0.1:8000 para pesquisar e http://127.0.0.1:8000/gestor para manter os informes. O arquivo var/informes.sqlite3 guarda os dados entre execuções. No Render a aplicação usa Gunicorn, PostgreSQL e uma chave gerada em CHAVE_GESTOR, disponível ao titular na seção Environment do serviço.
+Acesse [http://127.0.0.1:8000](http://127.0.0.1:8000) para consulta e [http://127.0.0.1:8000/gestor](http://127.0.0.1:8000/gestor) para atualizar estoques. O SQLite local fica em `var/informes.sqlite3`. Para executar sem a carga simulada em um banco novo, defina `CARGA_TESTE_ESTOQUE=0`.
 
-## Organização
+## Configuração e segurança
 
-- [Frontend](frontend/) contém as duas telas HTML, o estilo e os módulos JavaScript. A chave permanece em memória enquanto a página está aberta.
-- [Controlador HTTP](backend/app.py) trata autenticação, rotas e respostas. [Informe](backend/domain.py) valida os dados. O [Repository](backend/repository.py) concentra SQL, transações e controle de versão para impedir sobreposição de edições.
-- O [adaptador Java](backend/ConsultaCatalogo.java) chama [BuscaMedicamentos](src/main/java/br/com/vianux/medicamentos/BuscaMedicamentos.java) e [WagnerFischer.java](src/main/java/br/com/vianux/medicamentos/WagnerFischer.java). Mantém a ordenação e os filtros da implementação original.
-- [Catálogo da aplicação](dados/catalogo-web.csv) e [carga inicial](dados/informes-iniciais.csv). A amostra fictícia da primeira implementação permanece em [catalogo-demonstracao.csv](dados/catalogo-demonstracao.csv).
+| Variável | Finalidade |
+| --- | --- |
+| `CHAVE_GESTOR` | Credencial administrativa; manter em segredo. |
+| `DATABASE_URL` | Conexão PostgreSQL; sem ela, o backend usa SQLite. |
+| `ARQUIVO_BANCO` | Caminho opcional para SQLite local. |
+| `CARGA_TESTE_ESTOQUE` | Ativa a importação única das contagens simuladas quando igual a 1. |
+| `GESTORES_JSON` | Objeto JSON com hashes SHA-256 de credenciais locais de alta entropia associados a listas de IDs de unidades. |
 
-## Demonstração
+Nunca versionar chaves, URLs com senhas ou credenciais. No Render, configurar as variáveis em Environment; confirmar `DATABASE_URL` antes de considerar a persistência garantida. A chave geral não deve ser distribuída a gestores locais. As chaves locais precisam ser provisionadas antes de utilização individual.
 
-Pesquise “metformna”, confirme metformina 500 mg e consulte o informe histórico. No painel de gestão, cadastre um informe em “UBS de exercício” com fonte “Simulação de aula”. Consulte pelo cidadão, altere a quantidade, consulte novamente e confirme a exclusão. Uma apresentação sem informes aparece sem contagem. Um informe com quantidade zero aparece com zero.
+## API
 
-## Verificação
+| Método | Rota | Finalidade |
+| --- | --- | --- |
+| GET | /api/catalogo | Catálogo pesquisável |
+| GET | /api/busca?nome=metformna | Pesquisa aproximada |
+| GET | /api/unidades | Cadastro de estabelecimentos |
+| GET | /api/estoques?medicamento=NAT-01 | Estoques por unidade, com filtros opcionais tipo e bairro |
+| GET | /api/gestor/unidades | Unidades autorizadas |
+| GET | /api/gestor/estoques | Estoques no escopo autorizado |
+| POST | /api/gestor/estoques | Criar contagem |
+| PUT | /api/gestor/estoques/{id} | Atualizar contagem com versão |
+| DELETE | /api/gestor/estoques/{id} | Excluir contagem com versão pela API |
+
+As rotas de gestão exigem cabeçalho Authorization com token Bearer. As rotas antigas /api/quantidades e /api/informes permanecem por compatibilidade; a segunda exige chave administrativa.
+
+## Organização do repositório
+
+- [frontend/](frontend/): interface do cidadão e do gestor.
+- [backend/app.py](backend/app.py): controlador HTTP e autorização.
+- [backend/domain.py](backend/domain.py): validação de contagens.
+- [backend/repository.py](backend/repository.py): persistência, transações e carga inicial.
+- [backend/unidades.py](backend/unidades.py): estabelecimentos e bairros.
+- [src/main/java/](src/main/java/): implementação do algoritmo.
+- [dados/](dados/): catálogo, identificação e cargas histórica e simulada.
+- [backend/test/](backend/test/): testes do backend.
+- [Dockerfile](Dockerfile) e [render.yaml](render.yaml): referência de implantação.
+
+## Testes e demonstração
 
 ```bash
 bash backend/compilar.sh
@@ -38,4 +112,19 @@ bash executar.sh testar
 bash executar.sh validar
 ```
 
-O demonstrador original também aceita `bash executar.sh comparar dipirna dipirona` e `bash executar.sh buscar dipirna 1 "500 mg" comprimido`. [Validação independente do algoritmo](docs/VALIDACAO.md).
+1. Pesquise **metformna** e confirme metformina 500 mg.
+2. Filtre por bairro e tipo de estabelecimento.
+3. Entre na área do gestor com uma chave autorizada, selecione uma unidade e altere uma contagem simulada.
+4. Consulte novamente como cidadão e verifique a alteração, a data e a origem.
+5. Compare quantidade zero e estoque não informado.
+
+O demonstrador Java também aceita `bash executar.sh comparar dipirna dipirona`. A execução dos testes e a publicação devem ser verificadas na versão implantada.
+
+## Documentação
+
+- [Regras de negócio e roteiro de homologação](docs/REGRAS_DE_NEGOCIO.md)
+- [Fontes e procedência dos dados](docs/FONTES.md)
+- [Validação do algoritmo](docs/VALIDACAO.md)
+- [Documento original de requisitos da III Unidade](docs/Documento_de_Requisitos_Medicamentos_Natal.pdf)
+
+Projeto acadêmico — Natal/RN.
