@@ -47,3 +47,12 @@ footer{margin-top:3rem;border-top:1px solid var(--borda);padding-top:1rem;font-s
 .catalogo-acao{font-size:.78rem;color:var(--azul);flex:0 0 auto;max-width:5rem;text-align:right}
 #unidades{scroll-margin-top:1rem}
 @media(max-width:640px){.catalogo-lista{grid-template-columns:1fr;max-height:25rem}.catalogo{padding:1rem}}
+
+/* Localização e acesso aos contatos. */
+.localizacao{background:#fff;border:1px solid var(--borda);border-left:4px solid #51b9c2;border-radius:.8rem;padding:1.15rem;margin:1.2rem 0;box-shadow:0 3px 15px #153b5b0b}
+.localizacao h2{margin:0 0 .45rem}
+.localizacao p{margin:.55rem 0;color:#456277}
+.localizacao-acoes{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin:.65rem 0}
+.localizacao-acoes a{display:inline-block;border:1px solid var(--borda);border-radius:.45rem;padding:.5rem .7rem;text-decoration:none;font-weight:650;background:#f3f7fb}
+.localizacao-acoes a:hover{background:#eaf2f9}
+#localizacao-status{font-size:.9rem}
