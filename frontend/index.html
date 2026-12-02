@@ -2,6 +2,12 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Consulta de medicamentos | ConsultaFarma Natal</title><link rel="stylesheet" href="/estilo.css"><script type="module" src="/consulta.js"></script></head>
 <body><header><nav><a class="marca" href="/">ConsultaFarma Natal</a><a href="/gestor">Área do gestor</a></nav></header><main>
 <h1>Consultar medicamentos</h1><p>Pesquise medicamentos e filtre por bairro e tipo de estabelecimento. Consulte a última quantidade registrada, sem confundir credenciamento com estoque.</p>
+<section class="localizacao" aria-labelledby="titulo-localizacao">
+<h2 id="titulo-localizacao">Encontre a unidade mais próxima</h2>
+<p>Se desejar, permita o uso da sua localização para ordenar os estabelecimentos por distância aproximada em linha reta. Sua posição é usada somente nesta página.</p>
+<div class="localizacao-acoes"><button type="button" id="usar-localizacao">Usar minha localização</button><button type="button" id="limpar-localizacao" class="sec" hidden>Desativar localização</button></div>
+<p id="localizacao-status" role="status">Localização não compartilhada. A busca por bairro continua disponível.</p>
+</section>
 <form id="busca"><label>Nome do medicamento<input name="nome" required maxlength="200" placeholder="Ex.: metformina"></label>
 <div class="dupla"><label>Concentração<select name="concentracao"><option value="">Todas</option></select></label>
 <label>Forma farmacêutica<select name="forma"><option value="">Todas</option></select></label></div>
