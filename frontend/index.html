@@ -5,6 +5,14 @@
 <form id="busca"><label>Nome do medicamento<input name="nome" required maxlength="200" placeholder="Ex.: metformina"></label>
 <div class="dupla"><label>Concentração<select name="concentracao"><option value="">Todas</option></select></label>
 <label>Forma farmacêutica<select name="forma"><option value="">Todas</option></select></label></div>
-<div class="dupla"><label>Tipo de estabelecimento<select name="tipo"><option value="">Todos</option><option value="ubs">UBS / USF</option><option value="farmacia">Farmácia Popular</option></select></label><label>Bairro<select name="bairro"><option value="">Todos os bairros</option></select></label></div><button>Pesquisar</button></form><p id="aviso" role="status"></p><section id="resultados"></section><section id="unidades" aria-live="polite"></section>
+<div class="dupla"><label>Tipo de estabelecimento<select name="tipo"><option value="">Todos</option><option value="ubs">UBS / USF</option><option value="farmacia">Farmácia Popular</option></select></label><label>Bairro<select name="bairro"><option value="">Todos os bairros</option></select></label></div><button>Pesquisar</button></form><details id="catalogo" class="catalogo" open>
+<summary>Catálogo de medicamentos <span id="catalogo-total" class="catalogo-contador">…</span></summary>
+<p>Explore as apresentações cadastradas e selecione uma para consultar o estoque. Os filtros de bairro e estabelecimento acima também se aplicam ao catálogo.</p>
+<div class="dupla"><label>Buscar no catálogo<input id="catalogo-busca" type="search" maxlength="200" placeholder="Nome ou apresentação"></label>
+<label>Categoria<select id="catalogo-categoria"><option value="">Todas as categorias</option></select></label></div>
+<p id="catalogo-status" class="catalogo-status" role="status">Carregando catálogo…</p>
+<div id="catalogo-lista" class="catalogo-lista" aria-label="Apresentações cadastradas"></div>
+</details>
+<p id="aviso" role="status"></p><section id="resultados"></section><section id="unidades" aria-live="polite" tabindex="-1"></section>
 <footer>Projeto acadêmico · Natal/RN<br>Confira a data e a fonte de cada contagem antes de se deslocar. O estoque não é monitorado em tempo real. A participação no Farmácia Popular não garante disponibilidade ou cobertura de uma apresentação.
 <p><a href="https://transparencia.natal.rn.gov.br/medicamentos">Consulta oficial de Natal</a> · <a href="https://www.gov.br/pt-br/apps/medsus">MedSUS</a> · <a href="https://datastudio.google.com/reporting/0c91df51-9ce5-460c-b506-5542addbe771/page/X2aZF">Painel de origem</a></p></footer></main></body></html>
