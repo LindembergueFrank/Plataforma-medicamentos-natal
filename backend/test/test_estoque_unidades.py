@@ -1,0 +1,69 @@
+import hashlib
+import io
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from backend.app import Aplicacao
+from backend.repository import Repositorio
+
+class TestEstoqueUnidades(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.app = Aplicacao(Repositorio(Path(self.tmp.name) / "teste.sqlite"), "admin-teste")
+        self.chave = "gestor-ubs-teste"
+        digest = hashlib.sha256(self.chave.encode()).hexdigest()
+        env = patch.dict(os.environ, {"GESTORES_JSON": json.dumps({digest: ["ubs-candelaria"]})})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def req(self, path, method="GET", body=None, key=None, query=""):
+        raw = json.dumps(body).encode() if body is not None else b""
+        env = {"PATH_INFO":path,"REQUEST_METHOD":method,"QUERY_STRING":query,
+               "CONTENT_TYPE":"application/json","CONTENT_LENGTH":str(len(raw)),
+               "wsgi.input":io.BytesIO(raw)}
+        if key:
+            env["HTTP_AUTHORIZATION"] = "Bearer " + key
+        status = []
+        result = b"".join(self.app(env, lambda s,h: status.append(int(s.split()[0]))))
+        return status[0], json.loads(result)
+
+    def test_publico_bairro_e_sem_estoque(self):
+        status, rows = self.req("/api/estoques",query="medicamento=NAT-01&tipo=farmacia")
+        self.assertEqual(status,200)
+        self.assertTrue(rows)
+        self.assertTrue(all(r["quantidade"] is None for r in rows))
+        status, rows = self.req("/api/estoques",query="medicamento=NAT-01&tipo=ubs&bairro=Candel%C3%A1ria")
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["quantidade"],880)
+
+    def test_autorizacao_por_unidade(self):
+        self.assertEqual(self.req("/api/gestor/unidades")[0],401)
+        status, rows = self.req("/api/gestor/unidades",key=self.chave)
+        self.assertEqual([u["id"] for u in rows],["ubs-candelaria"])
+        dados = {"unidade":"fp-alecrim-555","medicamento":"NAT-05","quantidade":0,
+                 "fonte":"Teste automatizado","referencia":"2026-08-31"}
+        self.assertEqual(self.req("/api/gestor/estoques","POST",dados,self.chave)[0],403)
+        dados["unidade"]="ubs-candelaria"
+        status, r = self.req("/api/gestor/estoques","POST",dados,self.chave)
+        self.assertEqual(status,201)
+        dados["unidade"]="ubs-jiqui"
+        dados["versao"]=1
+        self.assertEqual(self.req("/api/gestor/estoques/"+r["id"],"PUT",dados,self.chave)[0],403)
+        self.assertEqual(self.req("/api/informes",key=self.chave)[0],401)
+
+    def test_farmacia_admin_e_isolamento(self):
+        dados = {"unidade":"fp-alecrim-555","medicamento":"NAT-05","quantidade":3,
+                 "fonte":"Teste automatizado","referencia":"2026-08-31"}
+        status, r = self.req("/api/gestor/estoques","POST",dados,"admin-teste")
+        self.assertEqual(status,201)
+        self.assertEqual(self.req("/api/gestor/estoques/"+r["id"],"DELETE",{"versao":1},self.chave)[0],404)
+        status, rows = self.req("/api/estoques",query="medicamento=NAT-05&tipo=farmacia&bairro=Alecrim")
+        self.assertEqual(rows[0]["quantidade"],3)
+
+if __name__ == "__main__":
+    unittest.main()
