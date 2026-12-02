@@ -13,3 +13,20 @@ services:
           property: connectionString
       - key: CHAVE_GESTOR
         generateValue: true
+  - type: web
+    name: consultafarma-natal
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: main
+    healthCheckPath: /api/catalogo
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: medicamentos-natal-academico
+          property: connectionString
+      - key: CHAVE_GESTOR
+        fromService:
+          type: web
+          name: medicamentos-natal-academico-ii8j
+          envVarKey: CHAVE_GESTOR
