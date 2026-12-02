@@ -6,6 +6,8 @@ const unidades = elemento("unidades");
 let revisao = 0;
 try {
   const catalogo = await api("/api/catalogo");
+  const locais = await api("/api/unidades");
+  for (const bairro of [...new Set(locais.map(u=>u.bairro))].sort()) form.elements.bairro.add(new Option(bairro,bairro));
   for (const campo of ["concentracao", "forma"]) {
     for (const valor of new Set(catalogo.map(m => m[campo]))) {
       form.elements[campo].add(new Option(valor, valor));
@@ -18,7 +20,7 @@ async function mostrar(m) {
   unidades.replaceChildren();
   aviso.textContent = "Consultando informes…";
   try {
-    const linhas = await api("/api/quantidades?medicamento=" + encodeURIComponent(m.id));
+    const linhas = await api("/api/estoques?" + new URLSearchParams({medicamento:m.id,tipo:form.elements.tipo.value,bairro:form.elements.bairro.value}));
     if (atual !== revisao) return;
     aviso.textContent = "";
     unidades.append(no("h2", apresentacao(m)),
@@ -28,10 +30,14 @@ async function mostrar(m) {
       link.href = "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/arquivos/lista-de-medicamentos-e-insumos-pfpb.pdf";
       unidades.append(link);
     }
-    if (!linhas.length) unidades.append(no("p", "Ainda não há informe para esta apresentação."));
+    if (!linhas.length) unidades.append(no("p", "Nenhum estabelecimento corresponde aos filtros."));
     for (const linha of linhas) {
       const item = no("article", "");
-      item.append(no("h3", linha.ubs), no("p", detalhe(linha)));
+      const u = linha.unidade;
+      item.append(no("h3", u.nome), no("p", (u.tipo==="ubs"?"UBS / USF":"Farmácia Popular · referência") + " · " + u.bairro + " · " + u.endereco));
+      if(u.tipo==="farmacia") item.append(no("p", "Credenciamento: "+u.credenciamento+". Cobertura desta apresentação não presumida."));
+      item.append(no("p", linha.quantidade===null?"Estoque não informado":(linha.quantidade===0?"Estoque zero na data registrada · ":"Estoque informado · ")+detalhe(linha)));
+      const fonte=no("a","Fonte do cadastro");fonte.href=u.fonte;item.append(fonte);
       unidades.append(item);
     }
   } catch (erro) { if (atual === revisao) aviso.textContent = erro.message; }
@@ -45,12 +51,12 @@ form.addEventListener("submit", async evento => {
   try {
     const itens = await api("/api/busca?" + new URLSearchParams(new FormData(form)));
     if (atual !== revisao) return;
-    aviso.textContent = itens.length ? "Selecione a apresentação para consultar as UBS." : "Nenhuma apresentação encontrada.";
+    aviso.textContent = itens.length ? "Selecione a apresentação para consultar os estabelecimentos." : "Nenhuma apresentação encontrada.";
     for (const med of itens) {
       const item = no("article", "");
       item.append(no("h3", apresentacao(med)));
       if (med.distancia) item.append(no("p", "Nome aproximado. Confira a apresentação."));
-      item.append(botao("Consultar UBS", () => mostrar(med)));
+      item.append(botao("Consultar estoque", () => mostrar(med)));
       resultados.append(item);
     }
   } catch (erro) { if (atual === revisao) aviso.textContent = erro.message; }
