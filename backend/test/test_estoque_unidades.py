@@ -14,7 +14,11 @@ class TestEstoqueUnidades(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.app = Aplicacao(Repositorio(Path(self.tmp.name) / "teste.sqlite"), "admin-teste")
+        self.repo = Repositorio(Path(self.tmp.name) / "teste.sqlite")
+        ambiente = patch.dict(os.environ, {"CARGA_TESTE_ESTOQUE": "0"})
+        ambiente.start()
+        self.addCleanup(ambiente.stop)
+        self.app = Aplicacao(self.repo, "admin-teste")
         self.chave = "gestor-ubs-teste"
         digest = hashlib.sha256(self.chave.encode()).hexdigest()
         env = patch.dict(os.environ, {"GESTORES_JSON": json.dumps({digest: ["ubs-candelaria"]})})
@@ -40,6 +44,23 @@ class TestEstoqueUnidades(unittest.TestCase):
         status, rows = self.req("/api/estoques",query="medicamento=NAT-01&tipo=ubs&bairro=Candel%C3%A1ria")
         self.assertEqual(len(rows),1)
         self.assertEqual(rows[0]["quantidade"],880)
+
+    def test_carga_academica_idempotente(self):
+        self.assertEqual(len(self.repo.listar()), 4)
+        with patch.dict(os.environ, {"CARGA_TESTE_ESTOQUE": "1"}):
+            self.repo.iniciar()
+            registros = self.repo.listar()
+            self.assertEqual(len(registros), 70)
+            simulados = [r for r in registros if r["fonte"].startswith("SIMULAÇÃO ACADÊMICA")]
+            self.assertEqual(len(simulados), 66)
+            self.assertEqual(sum(r["quantidade"] == 0 for r in simulados), 10)
+            self.assertEqual(len({r["ubs"] for r in registros}), 7)
+            self.assertEqual(len({(r["ubs"], r["medicamento"]) for r in registros}), 70)
+            self.assertEqual(next(r["quantidade"] for r in registros if r["ubs"] == "UBS Candelária" and r["medicamento"] == "NAT-01"), 880)
+            primeiro = simulados[0]
+            self.repo.excluir(primeiro["id"], primeiro["versao"])
+            self.repo.iniciar()
+            self.assertEqual(len(self.repo.listar()), 69)
 
     def test_autorizacao_por_unidade(self):
         self.assertEqual(self.req("/api/gestor/unidades")[0],401)
