@@ -1,4 +1,4 @@
-import {elemento, apresentacao, no, api, botao, detalhe} from "./comum.js";
+import {elemento, apresentacao, no, api, botao, detalhe, textoExibicao} from "./comum.js";
 const form = elemento("cadastro"), aviso = elemento("aviso"), catalogo = new Map();
 let chave = "", edicao = null, unidades = [], registros = [];
 let perfil = "ambos", bairro = "", unidade = "";
@@ -9,7 +9,7 @@ function opcoes(select, itens, vazio) {
 }
 function atualizarUnidades() {
   const filtradas = unidades.filter(u => (perfil === "ambos" || u.tipo === perfil) && (!bairro || u.bairro === bairro));
-  opcoes(elemento("unidade-ativa"), filtradas.map(u=>[u.id, u.nome+" · "+u.bairro]), "Selecione a unidade");
+  opcoes(elemento("unidade-ativa"), filtradas.map(u=>[u.id, textoExibicao(u.nome)+" · "+u.bairro]), "Selecione a unidade");
   if (!filtradas.some(u=>u.id===unidade)) unidade="";
   elemento("unidade-ativa").value=unidade;
   limpar();
@@ -20,11 +20,11 @@ function limpar() {
   elemento("titulo").textContent="Registrar estoque";
   elemento("cancelar").hidden=true;
   form.hidden=!unidade;
-  elemento("unidade-nome").textContent=unidades.find(u=>u.id===unidade)?.nome || "";
+  elemento("unidade-nome").textContent=textoExibicao(unidades.find(u=>u.id===unidade)?.nome);
 }
 function editar(r) {
   edicao=r;
-  for(const campo of ["medicamento","quantidade","referencia","fonte"]) form.elements[campo].value=r[campo];
+  for(const campo of ["medicamento","quantidade","referencia","fonte"]) form.elements[campo].value=campo==="fonte"?textoExibicao(r[campo]):r[campo];
   elemento("titulo").textContent="Atualizar estoque";
   elemento("cancelar").hidden=false; form.elements.quantidade.focus();
 }
