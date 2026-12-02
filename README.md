@@ -7,6 +7,7 @@ Plataforma acadêmica de consulta e atualização de estoques de medicamentos em
 ## Funcionalidades
 
 - **Cidadão:** pesquisa por nome, concentração e forma farmacêutica; filtros por bairro e tipo de estabelecimento; consulta de quantidade, data e fonte.
+- **Catálogo de medicamentos:** seção expansível na página inicial, carregada de `/api/catalogo`, ordenada alfabeticamente, com busca por nome ou apresentação (inclusive sem acentos), filtro por categoria, contador e seleção direta para consultar estoque. Os filtros de bairro e tipo de estabelecimento continuam aplicáveis; cadastro não significa disponibilidade.
 - **Gestor:** autenticação por chave, seleção de perfil (UBS/USF, farmácia ou ambos), escolha de unidade autorizada e atualização de estoque.
 - **Controle de acesso:** escopo por estabelecimento validado no servidor, chave administrativa geral e suporte a credenciais locais provisionadas por configuração.
 - **Consistência:** unicidade de apresentação por unidade, transações SQL, validação de entradas e controle de versão para evitar sobrescritas concorrentes.
@@ -79,7 +80,7 @@ Nunca versionar chaves, URLs com senhas ou credenciais. No Render, configurar as
 
 | Método | Rota | Finalidade |
 | --- | --- | --- |
-| GET | /api/catalogo | Catálogo pesquisável |
+| GET | /api/catalogo | Catálogo pesquisável com categorias farmacológicas |
 | GET | /api/busca?nome=metformna | Pesquisa aproximada |
 | GET | /api/unidades | Cadastro de estabelecimentos |
 | GET | /api/estoques?medicamento=NAT-01 | Estoques por unidade, com filtros opcionais tipo e bairro |
@@ -113,7 +114,7 @@ bash executar.sh validar
 ```
 
 1. Pesquise **metformna** e confirme metformina 500 mg.
-2. Filtre por bairro e tipo de estabelecimento.
+2. Abra o catálogo, filtre uma categoria ou pesquise por nome e selecione uma apresentação. Altere bairro e tipo de estabelecimento para atualizar sua consulta.
 3. Entre na área do gestor com uma chave autorizada, selecione uma unidade e altere uma contagem simulada.
 4. Consulte novamente como cidadão e verifique a alteração, a data e a origem.
 5. Compare quantidade zero e estoque não informado.
