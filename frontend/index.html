@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Consulta de medicamentos | ConsultaFarma Natal</title><link rel="stylesheet" href="/estilo.css"><script type="module" src="/consulta.js"></script></head>
 <body><header><nav><a class="marca" href="/">ConsultaFarma Natal</a><a href="/gestor">Área do gestor</a></nav></header><main>
-<h1>Consultar medicamentos</h1><p>Pesquise uma apresentação para consultar o último informe por unidade de saúde.</p>
+<h1>Consultar medicamentos</h1><p>Pesquise medicamentos e filtre por bairro e tipo de estabelecimento. Consulte a última quantidade registrada, sem confundir credenciamento com estoque.</p>
 <form id="busca"><label>Nome do medicamento<input name="nome" required maxlength="200" placeholder="Ex.: metformina"></label>
 <div class="dupla"><label>Concentração<select name="concentracao"><option value="">Todas</option></select></label>
 <label>Forma farmacêutica<select name="forma"><option value="">Todas</option></select></label></div>
-<button>Pesquisar</button></form><p id="aviso" role="status"></p><section id="resultados"></section><section id="unidades" aria-live="polite"></section>
-<footer>Projeto acadêmico · Natal/RN<br>Consulte a data de cada informe antes de se deslocar.
+<div class="dupla"><label>Tipo de estabelecimento<select name="tipo"><option value="">Todos</option><option value="ubs">UBS / USF</option><option value="farmacia">Farmácia Popular</option></select></label><label>Bairro<select name="bairro"><option value="">Todos os bairros</option></select></label></div><button>Pesquisar</button></form><p id="aviso" role="status"></p><section id="resultados"></section><section id="unidades" aria-live="polite"></section>
+<footer>Projeto acadêmico · Natal/RN<br>Confira a data e a fonte de cada contagem antes de se deslocar. O estoque não é monitorado em tempo real. A participação no Farmácia Popular não garante disponibilidade ou cobertura de uma apresentação.
 <p><a href="https://transparencia.natal.rn.gov.br/medicamentos">Consulta oficial de Natal</a> · <a href="https://www.gov.br/pt-br/apps/medsus">MedSUS</a> · <a href="https://datastudio.google.com/reporting/0c91df51-9ce5-460c-b506-5542addbe771/page/X2aZF">Painel de origem</a></p></footer></main></body></html>
