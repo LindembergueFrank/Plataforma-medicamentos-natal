@@ -21,7 +21,13 @@ async function mostrar(m) {
     const linhas = await api("/api/quantidades?medicamento=" + encodeURIComponent(m.id));
     if (atual !== revisao) return;
     aviso.textContent = "";
-    unidades.append(no("h2", apresentacao(m)));
+    unidades.append(no("h2", apresentacao(m)),
+      no("p", "Denominação: " + m.denominacao + ". Fonte da apresentação: " + m.origem + "."));
+    if (m.grupoPrograma) {
+      const link = no("a", "Elenco do Farmácia Popular · " + m.grupoPrograma);
+      link.href = "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular/arquivos/lista-de-medicamentos-e-insumos-pfpb.pdf";
+      unidades.append(link);
+    }
     if (!linhas.length) unidades.append(no("p", "Ainda não há informe para esta apresentação."));
     for (const linha of linhas) {
       const item = no("article", "");

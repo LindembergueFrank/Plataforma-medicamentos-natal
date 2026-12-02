@@ -2,6 +2,8 @@
 
 Aplicação acadêmica da III Unidade de Programação Avançada da UFRN. O gestor cadastra, consulta, corrige e exclui informes por UBS. O cidadão confirma uma apresentação e consulta a quantidade registrada, a fonte e a data. A carga inicial reproduz quatro linhas históricas da UBS Candelária. [Fontes e referências](docs/FONTES.md).
 
+[Aplicação publicada](https://medicamentos-natal-academico-ii8j.onrender.com/) · [Documento de requisitos da III Unidade (PDF)](docs/Documento_de_Requisitos_Medicamentos_Natal.pdf)
+
 ## Executar no computador
 
 Requer Bash, JDK 17 ou superior e Python 3.10 ou superior com SQLite. Execute na raiz do repositório:

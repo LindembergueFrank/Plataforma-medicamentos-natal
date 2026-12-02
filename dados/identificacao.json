@@ -1,0 +1,8 @@
+{
+  "NAT-01": {"denominacao": "Cloridrato de metformina", "origem": "Painel UBS Candelária", "grupoPrograma": "Diabetes"},
+  "NAT-02": {"denominacao": "Atenolol", "origem": "Painel UBS Candelária"},
+  "NAT-03": {"denominacao": "Prednisona", "origem": "Painel UBS Candelária"},
+  "NAT-04": {"denominacao": "Maleato de enalapril", "origem": "Painel UBS Candelária"},
+  "NAT-05": {"denominacao": "Dipirona", "origem": "REMUME de Natal"},
+  "NAT-06": {"denominacao": "Dipirona", "origem": "REMUME de Natal"}
+}

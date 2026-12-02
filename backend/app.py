@@ -26,6 +26,9 @@ class Aplicacao:
         with self.csv.open(encoding="utf-8") as arquivo:
             # O dicionário preserva a ordem do CSV e permite recuperar a apresentação por ID.
             self.catalogo = {r["id"]: r for r in csv.DictReader(arquivo, delimiter=";")}
+        identificacao = json.loads((RAIZ / "dados/identificacao.json").read_text(encoding="utf-8"))
+        for id_, medicamento in self.catalogo.items():
+            medicamento.update(identificacao[id_])
         self.repo.iniciar()
 
     def buscar(self, consulta):
