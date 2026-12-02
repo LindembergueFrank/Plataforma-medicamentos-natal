@@ -1,5 +1,6 @@
 """Repository SQL. Uma transação por operação mantém cada informe consistente."""
 import csv
+import os
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
@@ -62,6 +63,21 @@ class Repositorio:
                         linha["quantidade"] = int(linha["quantidade"])
                         self._inserir(db, Informe(**linha))
                 db.execute("INSERT INTO versao VALUES (1)")
+            # Carga acadêmica opt-in: preserva contagens existentes e não recria
+            # registros removidos pelo gestor após a primeira importação.
+            if os.getenv("CARGA_TESTE_ESTOQUE", "0") == "1" and not db.execute(
+                "SELECT numero FROM versao WHERE numero=2").fetchone():
+                arquivo = Path(__file__).resolve().parents[1] / "dados/estoques-teste.csv"
+                with arquivo.open(encoding="utf-8") as origem:
+                    for linha in csv.DictReader(origem, delimiter=";"):
+                        linha["quantidade"] = int(linha["quantidade"])
+                        informe = Informe(**linha)
+                        valores = informe.valores()
+                        self.executar(db, """INSERT INTO informes
+                            (id,medicamento,ubs,chave_ubs,quantidade,fonte,referencia)
+                            VALUES (?,?,?,?,?,?,?) ON CONFLICT (medicamento,chave_ubs) DO NOTHING""",
+                            (str(uuid4()), *valores))
+                db.execute("INSERT INTO versao VALUES (2)")
 
     def listar(self, medicamento=None):
         sql = "SELECT id, medicamento, ubs, quantidade, fonte, referencia, versao FROM informes"
