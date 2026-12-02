@@ -7,6 +7,7 @@ Plataforma acadêmica de consulta e atualização de estoques de medicamentos em
 ## Funcionalidades
 
 - **Cidadão:** pesquisa por nome, concentração e forma farmacêutica; filtros por bairro e tipo de estabelecimento; consulta de quantidade, data e fonte.
+- **Localização opcional:** o cidadão pode autorizar a geolocalização no navegador. A distância aproximada em linha reta é calculada localmente pela fórmula de Haversine, sem transmitir a posição ao backend; unidades com coordenadas conhecidas são ordenadas por proximidade. Cada estabelecimento exibe endereço, telefone e links de mapa e rota. Os links externos são abertos apenas por ação do cidadão. Sem permissão, os filtros por bairro e tipo continuam disponíveis. Atualmente, sete unidades têm contato cadastrado e quatro têm coordenadas de referência; as três restantes exibem distância indisponível até validação.
 - **Catálogo de medicamentos:** seção expansível na página inicial, carregada de `/api/catalogo`, ordenada alfabeticamente, com busca por nome ou apresentação (inclusive sem acentos), filtro por categoria, contador e seleção direta para consultar estoque. Os filtros de bairro e tipo de estabelecimento continuam aplicáveis; cadastro não significa disponibilidade.
 - **Gestor:** autenticação por chave, seleção de perfil (UBS/USF, farmácia ou ambos), escolha de unidade autorizada e atualização de estoque.
 - **Controle de acesso:** escopo por estabelecimento validado no servidor, chave administrativa geral e suporte a credenciais locais provisionadas por configuração.
@@ -82,7 +83,7 @@ Nunca versionar chaves, URLs com senhas ou credenciais. No Render, configurar as
 | --- | --- | --- |
 | GET | /api/catalogo | Catálogo pesquisável com categorias farmacológicas |
 | GET | /api/busca?nome=metformna | Pesquisa aproximada |
-| GET | /api/unidades | Cadastro de estabelecimentos |
+| GET | /api/unidades | Cadastro de estabelecimentos, contatos e coordenadas quando conhecidas |
 | GET | /api/estoques?medicamento=NAT-01 | Estoques por unidade, com filtros opcionais tipo e bairro |
 | GET | /api/gestor/unidades | Unidades autorizadas |
 | GET | /api/gestor/estoques | Estoques no escopo autorizado |
@@ -118,6 +119,7 @@ bash executar.sh validar
 3. Entre na área do gestor com uma chave autorizada, selecione uma unidade e altere uma contagem simulada.
 4. Consulte novamente como cidadão e verifique a alteração, a data e a origem.
 5. Compare quantidade zero e estoque não informado.
+6. Autorize a localização, verifique a ordenação e os links de telefone/mapa; desative a localização ou negue a permissão para testar o fluxo alternativo. A distância em linha reta não é distância de percurso, e estoque simulado não comprova disponibilidade.
 
 O demonstrador Java também aceita `bash executar.sh comparar dipirna dipirona`. A execução dos testes e a publicação devem ser verificadas na versão implantada.
 
