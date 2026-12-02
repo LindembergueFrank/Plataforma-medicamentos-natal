@@ -1,4 +1,4 @@
-# Regras de negócio — ConsultaFarma Natal
+# Regras de negócio | ConsultaFarma Natal
 
 ## Atores e acesso
 | Ator | Permissões |
