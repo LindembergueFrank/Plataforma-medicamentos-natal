@@ -36,6 +36,17 @@ class TestEstoqueUnidades(unittest.TestCase):
         result = b"".join(self.app(env, lambda s,h: status.append(int(s.split()[0]))))
         return status[0], json.loads(result)
 
+    def test_catalogo_publico_com_categorias(self):
+        status, itens = self.req("/api/catalogo")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(itens), 13)
+        self.assertEqual(len({m["id"] for m in itens}), len(itens))
+        self.assertTrue(all(m.get("categoria") for m in itens))
+        dipirona = [m for m in itens if m["nome"] == "dipirona"]
+        self.assertEqual(len(dipirona), 2)
+        self.assertEqual({m["forma"] for m in dipirona}, {"comprimido", "solução oral"})
+        self.assertTrue(all(m["categoria"] == "Analgésicos e antitérmicos" for m in dipirona))
+
     def test_publico_bairro_e_sem_estoque(self):
         status, rows = self.req("/api/estoques",query="medicamento=NAT-01&tipo=farmacia")
         self.assertEqual(status,200)
