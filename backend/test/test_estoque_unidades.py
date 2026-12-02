@@ -47,6 +47,22 @@ class TestEstoqueUnidades(unittest.TestCase):
         self.assertEqual({m["forma"] for m in dipirona}, {"comprimido", "solução oral"})
         self.assertTrue(all(m["categoria"] == "Analgésicos e antitérmicos" for m in dipirona))
 
+    def test_contato_e_coordenadas_publicos(self):
+        status, unidades = self.req("/api/unidades")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(unidades), 7)
+        for u in unidades:
+            self.assertTrue(u["telefone"].isdigit())
+            self.assertTrue(u["fonte_contato"].startswith("https://"))
+            self.assertEqual(u["latitude"] is None, u["longitude"] is None)
+            if u["latitude"] is not None:
+                self.assertTrue(-90 <= u["latitude"] <= 90)
+                self.assertTrue(-180 <= u["longitude"] <= 180)
+                self.assertTrue(u["fonte_coordenadas"])
+        status, linhas = self.req("/api/estoques", query="medicamento=NAT-01")
+        self.assertEqual(status, 200)
+        self.assertTrue(all("telefone" in l["unidade"] for l in linhas))
+
     def test_publico_bairro_e_sem_estoque(self):
         status, rows = self.req("/api/estoques",query="medicamento=NAT-01&tipo=farmacia")
         self.assertEqual(status,200)
