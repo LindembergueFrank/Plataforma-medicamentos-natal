@@ -15,7 +15,8 @@ from .repository import Repositorio
 from .unidades import UNIDADES
 
 RAIZ = Path(__file__).resolve().parent.parent
-ARQUIVOS = {"/": ("index.html", "text/html"), "/gestor": ("gestor.html", "text/html"),
+ARQUIVOS = {"/favicon.svg": ("favicon.svg", "image/svg+xml"),
+            "/": ("index.html", "text/html"), "/gestor": ("gestor.html", "text/html"),
             "/estilo.css": ("estilo.css", "text/css"), "/consulta.js": ("consulta.js", "text/javascript"),
             "/comum.js": ("comum.js", "text/javascript"), "/gestor.js": ("gestor.js", "text/javascript")}
 
