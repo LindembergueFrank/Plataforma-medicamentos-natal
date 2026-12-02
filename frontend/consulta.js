@@ -4,21 +4,84 @@ const aviso = elemento("aviso");
 const resultados = elemento("resultados");
 const unidades = elemento("unidades");
 let revisao = 0;
+let catalogo = [];
+let selecionado = null;
+const normalizar = valor => String(valor ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const ordenar = (a,b) => a.nome.localeCompare(b.nome,"pt-BR") || a.concentracao.localeCompare(b.concentracao,"pt-BR",{numeric:true}) || a.forma.localeCompare(b.forma,"pt-BR");
+const listaCatalogo = elemento("catalogo-lista");
+const statusCatalogo = elemento("catalogo-status");
+
+function renderizarCatalogo() {
+  const termo = normalizar(elemento("catalogo-busca").value);
+  const categoria = elemento("catalogo-categoria").value;
+  const filtrados = catalogo.filter(m =>
+    (!categoria || (m.categoria || "Outros") === categoria) &&
+    normalizar([m.nome,m.denominacao,m.concentracao,m.forma,m.categoria].join(" ")).includes(termo)
+  );
+  listaCatalogo.replaceChildren();
+  statusCatalogo.textContent = filtrados.length + " de " + catalogo.length + " apresentações";
+  if (!filtrados.length) {
+    listaCatalogo.append(no("p","Nenhum medicamento encontrado com esses filtros."));
+    return;
+  }
+  for (const m of filtrados) {
+    const item = botao("", () => selecionarCatalogo(m));
+    item.className = "catalogo-item";
+    item.setAttribute("aria-pressed", String(selecionado?.id === m.id));
+    const dados = no("span","");
+    dados.className = "catalogo-dados";
+    const nome = no("strong",m.nome.charAt(0).toUpperCase() + m.nome.slice(1));
+    const descricao = no("span",m.concentracao + " · " + m.forma);
+    const grupo = no("span",m.categoria || "Outros");
+    grupo.className = "catalogo-grupo";
+    dados.append(nome,descricao,grupo);
+    const acao = no("span","Consultar estoque ›");
+    acao.className = "catalogo-acao";
+    item.append(dados,acao);
+    listaCatalogo.append(item);
+  }
+}
+
+function selecionarCatalogo(m) {
+  resultados.replaceChildren();
+  form.elements.nome.value = m.nome;
+  form.elements.concentracao.value = m.concentracao;
+  form.elements.forma.value = m.forma;
+  mostrar(m,true);
+}
+
+elemento("catalogo-busca").addEventListener("input",renderizarCatalogo);
+elemento("catalogo-categoria").addEventListener("change",renderizarCatalogo);
+for (const campo of ["tipo","bairro"]) {
+  form.elements[campo].addEventListener("change",() => { if (selecionado) mostrar(selecionado); });
+}
 try {
-  const catalogo = await api("/api/catalogo");
-  const locais = await api("/api/unidades");
-  for (const bairro of [...new Set(locais.map(u=>u.bairro))].sort()) form.elements.bairro.add(new Option(bairro,bairro));
+  catalogo = (await api("/api/catalogo")).sort(ordenar);
   for (const campo of ["concentracao", "forma"]) {
     for (const valor of new Set(catalogo.map(m => m[campo]))) {
       form.elements[campo].add(new Option(valor, valor));
     }
   }
+  for (const categoria of [...new Set(catalogo.map(m=>m.categoria || "Outros"))].sort((a,b)=>a.localeCompare(b,"pt-BR"))) {
+    elemento("catalogo-categoria").add(new Option(categoria,categoria));
+  }
+  elemento("catalogo-total").textContent = catalogo.length + " apresentações";
+  renderizarCatalogo();
+} catch (erro) {
+  elemento("catalogo-total").textContent = "Indisponível";
+  statusCatalogo.textContent = "Não foi possível carregar o catálogo. Recarregue a página.";
+}
+try {
+  const locais = await api("/api/unidades");
+  for (const bairro of [...new Set(locais.map(u=>u.bairro))].sort((a,b)=>a.localeCompare(b,"pt-BR"))) form.elements.bairro.add(new Option(bairro,bairro));
 } catch (erro) { aviso.textContent = erro.message; }
 
-async function mostrar(m) {
+async function mostrar(m, focar = false) {
+  selecionado = m;
+  renderizarCatalogo();
   const atual = ++revisao;
   unidades.replaceChildren();
-  aviso.textContent = "Consultando informes…";
+  aviso.textContent = "Consultando estoque de " + apresentacao(m) + "…";
   try {
     const linhas = await api("/api/estoques?" + new URLSearchParams({medicamento:m.id,tipo:form.elements.tipo.value,bairro:form.elements.bairro.value}));
     if (atual !== revisao) return;
@@ -41,10 +104,16 @@ async function mostrar(m) {
       const fonte=no("a","Fonte do cadastro");fonte.href=u.fonte;item.append(fonte);
       unidades.append(item);
     }
+    if (focar) {
+      unidades.focus({preventScroll:true});
+      unidades.scrollIntoView({block:"start"});
+    }
   } catch (erro) { if (atual === revisao) aviso.textContent = erro.message; }
 }
 form.addEventListener("submit", async evento => {
   evento.preventDefault();
+  selecionado = null;
+  renderizarCatalogo();
   const atual = ++revisao;
   resultados.replaceChildren();
   unidades.replaceChildren();
@@ -57,7 +126,7 @@ form.addEventListener("submit", async evento => {
       const item = no("article", "");
       item.append(no("h3", apresentacao(med)));
       if (med.distancia) item.append(no("p", "Nome aproximado. Confira a apresentação."));
-      item.append(botao("Consultar estoque", () => mostrar(med)));
+      item.append(botao("Consultar estoque", () => mostrar(med,true)));
       resultados.append(item);
     }
   } catch (erro) { if (atual === revisao) aviso.textContent = erro.message; }
