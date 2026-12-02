@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gestão de informes | ConsultaFarma Natal</title><link rel="stylesheet" href="/estilo.css"><script type="module" src="/gestor.js"></script></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atualização de estoque | ConsultaFarma Natal</title><link rel="stylesheet" href="/estilo.css"><script type="module" src="/gestor.js"></script></head>
 <body><header><nav><a class="marca" href="/">ConsultaFarma Natal</a><a href="/">Consulta pública</a></nav></header><main>
-<h1>Informes por UBS</h1><p>Registre a quantidade observada e a origem da informação.</p>
-<form id="acesso"><label>Chave do gestor<input id="chave" type="password" required autocomplete="current-password"></label><button>Entrar</button></form>
+<h1>Atualização de estoque</h1><p>Atualize a quantidade registrada somente nos estabelecimentos sob sua responsabilidade.</p>
+<form id="acesso"><label>Perfil de atuação<select id="perfil-login"><option value="ubs">Gestor de UBS / USF</option><option value="farmacia">Gestor de Farmácia Popular</option><option value="ambos" selected>Ambos</option></select></label><label>Chave do gestor<input id="chave" type="password" required autocomplete="current-password"></label><button>Entrar</button></form>
 <p id="aviso" role="status"></p><div id="painel" hidden><button id="sair" class="sec">Encerrar acesso</button>
-<form id="cadastro"><h2 id="titulo">Novo informe</h2><label>Medicamento e apresentação<select name="medicamento" required></select></label>
-<label>Unidade de saúde<input name="ubs" required maxlength="120"></label><div class="dupla"><label>Quantidade registrada<input type="number" name="quantidade" min="0" max="2147483647" step="1" required></label>
-<label>Data de referência<input type="date" name="referencia" required></label></div><label>Fonte do informe<input name="fonte" required maxlength="160"></label>
-<button>Salvar informe</button> <button type="button" class="sec" id="cancelar" hidden>Cancelar edição</button></form>
-<div class="linha"><h2>Informes cadastrados</h2><button id="atualizar" class="sec">Recarregar lista</button></div><div id="lista"></div></div></main></body></html>
+<article><h2>Unidade sob sua responsabilidade</h2><div class="dupla"><label>Tipo de estabelecimento<select id="perfil"><option value="ambos">Ambos</option><option value="ubs">UBS / USF</option><option value="farmacia">Farmácia Popular</option></select></label><label>Bairro<select id="bairro"></select></label></div><label>Unidade autorizada<select id="unidade-ativa"></select></label><p>A escolha do perfil não concede acesso a outras unidades. O cadastro de farmácias é uma referência acadêmica; confirme o credenciamento.</p></article>
+<form id="cadastro" hidden><h2 id="titulo">Registrar estoque</h2><p id="unidade-nome"></p><label>Medicamento e apresentação<select name="medicamento" required></select></label>
+<div class="dupla"><label>Quantidade registrada<input type="number" name="quantidade" min="0" max="2147483647" step="1" required></label><label>Data de referência<input type="date" name="referencia" required></label></div><label>Fonte da contagem<input name="fonte" required maxlength="160" placeholder="Ex.: contagem física da unidade"></label><p>Informe zero somente se a ausência de estoque foi confirmada. Identifique explicitamente qualquer simulação.</p>
+<button>Salvar estoque</button> <button type="button" class="sec" id="cancelar" hidden>Cancelar edição</button></form>
+<div class="linha"><h2>Estoque da unidade</h2><button id="atualizar" class="sec">Recarregar lista</button></div><div id="lista"></div></div><footer>Projeto acadêmico · Natal/RN</footer></main></body></html>
