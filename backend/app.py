@@ -1,6 +1,7 @@
 """Controlador WSGI da consulta pública e do cadastro reservado ao gestor."""
 import csv
 import hmac
+import hashlib
 import json
 import logging
 import os
@@ -11,6 +12,7 @@ from urllib.parse import parse_qs
 
 from .domain import Falha, Informe, texto
 from .repository import Repositorio
+from .unidades import UNIDADES
 
 RAIZ = Path(__file__).resolve().parent.parent
 ARQUIVOS = {"/": ("index.html", "text/html"), "/gestor": ("gestor.html", "text/html"),
@@ -30,6 +32,68 @@ class Aplicacao:
         for id_, medicamento in self.catalogo.items():
             medicamento.update(identificacao[id_])
         self.repo.iniciar()
+
+    def escopo(self, env):
+        token = env.get("HTTP_AUTHORIZATION", "")
+        if not token.startswith("Bearer "):
+            raise Falha(401, "Chave do gestor inválida.")
+        chave = token[7:]
+        if self.senha and hmac.compare_digest(chave.encode(), self.senha.encode()):
+            return set(UNIDADES)  # chave administrativa; não distribuir a gestores locais
+        digest = hashlib.sha256(chave.encode()).hexdigest()
+        try:
+            permissoes = json.loads(os.getenv("GESTORES_JSON", "{}"))
+            ids = permissoes.get(digest, [])
+            if isinstance(ids, list) and all(isinstance(i, str) and i in UNIDADES for i in ids) and ids:
+                return set(ids)
+        except (ValueError, AttributeError):
+            pass
+        raise Falha(401, "Chave do gestor inválida ou sem unidade autorizada.")
+
+    def estoques(self, consulta):
+        med = consulta.get("medicamento")
+        if med not in self.catalogo:
+            raise Falha(404, "Apresentação desconhecida.")
+        linhas = {r["ubs"]: r for r in self.repo.listar(med)}
+        resultado = []
+        for u in UNIDADES.values():
+            if consulta.get("tipo") and u["tipo"] != consulta["tipo"]:
+                continue
+            if consulta.get("bairro") and u["bairro"] != consulta["bairro"]:
+                continue
+            r = linhas.get(u["nome"])
+            resultado.append(dict(unidade=u, quantidade=r["quantidade"] if r else None,
+                                  referencia=r["referencia"] if r else None,
+                                  fonte=r["fonte"] if r else None))
+        return resultado
+
+    def rota_estoque_gestor(self, env, metodo, id_):
+        escopo = self.escopo(env)
+        nomes = {UNIDADES[i]["nome"]: i for i in escopo}
+        registros = self.repo.listar()
+        if metodo == "GET" and not id_:
+            return 200, [dict(r, unidade=nomes[r["ubs"]]) for r in registros if r["ubs"] in nomes], None
+        if (metodo, bool(id_)) not in {("POST", False), ("PUT", True), ("DELETE", True)}:
+            raise Falha(405, "Operação inválida.")
+        dados = ler_json(env)
+        versao = dados.get("versao")
+        if id_:
+            atual = next((r for r in registros if r["id"] == id_), None)
+            if atual is None or atual["ubs"] not in nomes:
+                raise Falha(404, "Estoque não encontrado na sua unidade.")
+            if type(versao) is not int or not 1 <= versao <= 2147483647:
+                raise Falha(422, "Recarregue a versão do estoque.")
+        if metodo == "DELETE":
+            self.repo.excluir(id_, versao)
+            return 200, {"excluido": True}, None
+        unidade = dados.get("unidade")
+        if not isinstance(unidade, str) or unidade not in escopo:
+            raise Falha(403, "Você não está autorizado a atualizar esta unidade.")
+        if id_ and nomes[atual["ubs"]] != unidade:
+            raise Falha(403, "Não é permitido transferir um registro entre unidades.")
+        dados["ubs"] = UNIDADES[unidade]["nome"]
+        informe = Informe.validar(dados, self.catalogo)
+        return (200 if id_ else 201), {"id": self.repo.salvar(informe, id_, versao)}, None
 
     def buscar(self, consulta):
         nome = texto(consulta.get("nome"), 200, "nome")
@@ -80,6 +144,16 @@ class Aplicacao:
             if med not in self.catalogo:
                 raise Falha(404, "Apresentação desconhecida.")
             return 200, self.repo.listar(med), None
+        if caminho == "/api/unidades" and metodo == "GET":
+            return 200, list(UNIDADES.values()), None
+        if caminho == "/api/estoques" and metodo == "GET":
+            return 200, self.estoques(consulta), None
+        if caminho == "/api/gestor/unidades" and metodo == "GET":
+            escopo = self.escopo(env)
+            return 200, [u for u in UNIDADES.values() if u["id"] in escopo], None
+        estoque = re.fullmatch(r"/api/gestor/estoques(?:/([0-9a-f-]{36}))?", caminho)
+        if estoque:
+            return self.rota_estoque_gestor(env, metodo, estoque.group(1))
         cadastro = re.fullmatch(r"/api/informes(?:/([0-9a-f-]{36}))?", caminho)
         if not cadastro:
             raise Falha(404, "Página ou recurso desconhecido.")
