@@ -130,4 +130,4 @@ O demonstrador Java também aceita `bash executar.sh comparar dipirna dipirona`.
 - [Validação do algoritmo](docs/VALIDACAO.md)
 - [Documento original de requisitos da III Unidade](docs/Documento_de_Requisitos_Medicamentos_Natal.pdf)
 
-Projeto acadêmico — Natal/RN.
+Projeto acadêmico | Natal/RN.
