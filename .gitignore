@@ -1,2 +1,6 @@
 build/
 *.class
+
+var/
+__pycache__/
+.env

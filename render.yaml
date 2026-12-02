@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: medicamentos-natal-academico
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: main
+    healthCheckPath: /api/catalogo
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: medicamentos-natal-academico
+          property: connectionString
+      - key: CHAVE_GESTOR
+        generateValue: true
